@@ -80,7 +80,7 @@ const ON=API.indexOf('http')==0;let LOADED=false,LERR='',RAW={},SINCE=0;const RE
 function regV(){return `<div class="cd"><h3>➕ Daftarkan pengguna</h3><select id="r0"><option value="p">Pasien CAPD aktif</option><option value="c">Calon pasien</option></select><label>Nama</label><input id="r1"><div class="g" style="margin:0"><div><label>Usia</label><input id="r2" type="number"></div><div><label>No. RM</label><input id="r3"></div></div><label>Password awal (4 angka)</label><input id="r4" maxlength="4" inputmode="numeric"><button class="bt" onclick="addP()">Daftarkan</button></div>`}
 function addP(){const t=$('r0').value,n=$('r1').value.trim(),pn=$('r4').value;if(!n||!/^\d{3,12}$/.test(pn))return toast('Isi nama dan PIN 4 angka');const u=+$('r2').value||0;if(t=='p'){P.push({n,u,tsd:TODAY,nxt:addD(TODAY,60),stok:0,bb:0,td:'-',ex:'Bersih',per:[],logs:[],h:[0,0,0,0,0,0,0],last:'-'});PF.push({rm:$('r3').value.trim()||'-',jk:'-',gd:'-',pk:'-',kom:'-',alg:'-',mulai:TODAY,res:'4×2000 ml/hari',kel:'-',ranap:[],trf:[]});pinU['p'+(P.length-1)]=pn}else{Q.push({n,u,tm:[0,0,0,0,0,0],pe:[0,0,0,0,0,0],k:[0,0,0,0,0,0]});pinU['c'+(Q.length-1)]=pn}toast('Terdaftar ✔ username: '+unOf(n));draw()}
 const js=v=>JSON.stringify(v,(k,x)=>k=='f'&&typeof x=='string'&&x.length>500?undefined:x);
-const ENT=()=>{const o={meta:{P:P.length,Q:Q.length},E,S,K,CFG,pin:pinU};P.forEach((p,i)=>o['P'+i]=p);Q.forEach((q,i)=>o['Q'+i]=q);PF.forEach((f,i)=>o['F'+i]=f);REGS.forEach(r=>o['R'+r.id]=r);for(const k in C)o['C'+k]=C[k];DY.forEach((D,i)=>{for(const d in D)o['D'+i+'_'+d]=D[d]});return o};
+let ENT=()=>{const o={meta:{P:P.length,Q:Q.length},E,S,K,CFG,pin:pinU};P.forEach((p,i)=>o['P'+i]=p);Q.forEach((q,i)=>o['Q'+i]=q);PF.forEach((f,i)=>o['F'+i]=f);REGS.forEach(r=>o['R'+r.id]=r);for(const k in C)o['C'+k]=C[k];DY.forEach((D,i)=>{for(const d in D)o['D'+i+'_'+d]=D[d]});return o};
 let snap={},lastS=0;
 function sync(){if(!ON||!LOADED)return;const e=ENT(),it=[];for(const k in e){const v=js(e[k]);if(snap[k]!==v){snap[k]=v;it.push({k,v})}}if(!it.length)return;lastS=Date.now();fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,items:it})}).then(r=>r.json()).then(r=>{if(r&&r.error)throw 0}).catch(()=>{it.forEach(x=>{delete snap[x.k]});toast('Gagal menyimpan, cek internet')})}
 async function loadAll(){try{const r=await(await fetch(API+'?t='+encodeURIComponent(TOK)+'&since='+SINCE)).json();if(r.error){LERR='tok';return toast('Kode akses salah')}Object.assign(RAW,r.d||{});SINCE=r.ts||SINCE;const d=RAW;const g=k=>d[k]?JSON.parse(d[k]):null,m=g('meta')||{P:0,Q:0};P.length=Q.length=PF.length=0;for(let i=0;i<m.P;i++){const p=g('P'+i);if(p){P.push(p);PF.push(g('F'+i)||{})}}for(let i=0;i<m.Q;i++){const q=g('Q'+i);if(q)Q.push(q)}for(const k in C)delete C[k];DY.length=0;REGS.length=0;for(const k in d){if(k=='CFG')continue;if(/^R[0-9a-z]{5,}$/.test(k)){REGS.push(JSON.parse(d[k]));continue}if(k[0]=='C')C[k.slice(1)]=JSON.parse(d[k]);else if(/^D\d+_/.test(k)){const m=k.match(/^D(\d+)_(.+)$/);(DY[+m[1]]=DY[+m[1]]||{})[m[2]]=JSON.parse(d[k])}}if(g('E')){E.length=0;E.push(...g('E'))}Object.assign(pinU,g('pin')||{});if(g('S')){S.length=0;S.push(...g('S'))}if(g('K')){K.length=0;K.push(...g('K'))};if(g('CFG'))Object.assign(CFG,g('CFG'));P.forEach((_,i)=>recalc(i));const e=ENT();snap={};for(const k in e)snap[k]=js(e[k]);LOADED=true;LERR=''}catch(x){LERR='net';if(!LOADED)toast('Tidak bisa memuat data')}}
@@ -462,7 +462,7 @@ ulang:[
 'Bila perawat menemukan kesalahan teknik saat kunjungan atau kontrol (penilaian ulang berkala)'
 ],
 days:[
-{id:'h0',ic:'🗂️',t:'Hari 0 · Persiapan dan Asesmen',dur:'±1–2 jam, sebelum hari 1',met:'Wawancara, penjelasan, persetujuan',
+{id:'h0',off:0,ic:'🗂️',t:'Hari 0 · Persiapan dan Asesmen',dur:'±1–2 jam, sebelum hari 1',met:'Wawancara, penjelasan, persetujuan',
 tuj:['Menilai kesiapan belajar pasien dan pendamping','Menilai kesiapan rumah untuk CAPD','Memberi penjelasan lengkap dan mendapat surat izin tindakan'],
 ses:[
 {w:'30 mnt',t:'Pilihan terapi pengganti ginjal',p:['CAPD, hemodialisis (HD), dan transplantasi: cara kerja singkat, kelebihan, kekurangan','CAPD dilakukan sendiri di rumah, tujuan utama adalah kemandirian','Pasien dan keluarga boleh bertanya dan mempertimbangkan']},
@@ -482,7 +482,7 @@ cek:[
 ],
 evl:['Evaluasi hari ini: wawancara asesmen dan kelengkapan ceklis (tidak ada nilai ujian).']
 },
-{id:'h1',ic:'👀',t:'Hari 1 · Kognitif: Mengenal CAPD dan Teknik Steril',dur:'±3–4 jam',met:'Diskusi, demonstrasi (langsung atau video), manekin perut',
+{id:'h1',off:1,ic:'👀',t:'Hari 1 · Kognitif: Mengenal CAPD dan Teknik Steril',dur:'±3–4 jam',met:'Diskusi, demonstrasi (langsung atau video), manekin perut',
 tuj:['Memahami cara kerja CAPD dan nama bagian alatnya','Memahami mengapa teknik steril sangat penting (mencegah peritonitis)','Melihat demonstrasi lengkap pergantian cairan','Mampu mencuci tangan 6 langkah dan menyiapkan ruang dan alat'],
 ses:[
 {w:'30 mnt',t:'Mengenal CAPD',p:['Fungsi ginjal, gagal ginjal, dan mengapa perlu dialisis','Selaput rongga perut (peritoneum) bekerja sebagai saringan antara darah dan cairan dialisat','Tiga fase: buang (drain), isi (fill), tinggal (dwell). Jumlah pergantian per hari sesuai resep dokter','Cairan dengan dekstrosa menarik kelebihan cairan dari tubuh','Mengenal alat: kateter di perut, titanium adaptor, transfer set, minicap, kantong cairan, ultraclamp']},
@@ -514,7 +514,7 @@ quiz:[
 {q:'Yang harus diperiksa pada kantong cairan sebelum dipakai adalah...',o:['Hanya tanggal kedaluwarsa','Kedaluwarsa, konsentrasi, volume, kebocoran, kejernihan, frangible dan pull ring','Hanya warna kantong'],a:1,e:'Semua hal tersebut diperiksa setiap kali, jangan dilewati.'}
 ]
 },
-{id:'h2',ic:'🖐️',t:'Hari 2 · Keterampilan: Praktik Bertahap dengan Bimbingan',dur:'±4 jam',met:'Praktik bertahap di manekin, bimbingan 1:1, koreksi langsung',
+{id:'h2',off:2,ic:'🖐️',t:'Hari 2 · Keterampilan: Praktik Bertahap dengan Bimbingan',dur:'±4 jam',met:'Praktik bertahap di manekin, bimbingan 1:1, koreksi langsung',
 tuj:['Melakukan pergantian cairan tahap demi tahap dengan bimbingan','Mengenali cairan jernih dan keruh serta menghitung balance','Melakukan perawatan exit site harian','Mengenal jenis cairan dan tidak mengubahnya sendiri'],
 ses:[
 {w:'15 mnt',t:'Ulasan Hari 1 dan tanya jawab',p:['Pasien menyebutkan kembali urutan langkah dan alasannya']},
@@ -546,7 +546,7 @@ quiz:[
 {q:'Cairan masuk 2000 mL, drain 2300 mL. Balance-nya...',o:['300 mL, cairan keluar lebih banyak dari yang masuk','300 mL, cairan terserap tubuh','0 mL'],a:0,e:'Drain lebih banyak dari cairan masuk berarti ada kelebihan cairan tubuh yang berhasil dikeluarkan.'}
 ]
 },
-{id:'h3',ic:'🏁',t:'Hari 3 · Mandiri, Masalah Darurat, dan Persiapan Pulang',dur:'±4 jam',met:'Return demonstration mandiri, skenario kasus, wawancara',
+{id:'h3',off:3,ic:'🏁',t:'Hari 3 · Mandiri, Masalah Darurat, dan Persiapan Pulang',dur:'±4 jam',met:'Return demonstration mandiri, skenario kasus, wawancara',
 tuj:['Melakukan seluruh pergantian cairan dan perawatan exit site secara mandiri','Mengetahui apa yang harus dilakukan saat ada masalah','Memahami diet dan cairan, kontrol berkala, dan pengelolaan stok di rumah','Siap pulang dan siap dinilai mandiri'],
 ses:[
 {w:'90 mnt',t:'Pergantian cairan mandiri',p:['Pasien atau pendamping melakukan seluruh 24 langkah tanpa dibantu','Pelatih hanya mengamati dan mencatat kesalahan, koreksi setelah selesai','Disarankan dua kali demonstrasi berturut-turut tanpa kesalahan kritis']},
@@ -580,7 +580,7 @@ quiz:[
 {q:'Cairan keluar keruh. Kantong bekas sebaiknya...',o:['Langsung dibuang','Disimpan dan dibawa ke RS untuk pemeriksaan','Dibilas dulu'],a:1,e:'Cairan keruh diperiksa untuk mencari penyebab infeksi.'}
 ]
 },
-{id:'fin',ic:'🎓',t:'Evaluasi Akhir · Kriteria Siap Mandiri',dur:'±1 jam',met:'Kuis akhir, observasi mandiri, keputusan perawat',
+{id:'fin',off:3,ic:'🎓',t:'Evaluasi Akhir · Kriteria Siap Mandiri',dur:'±1 jam',met:'Kuis akhir, observasi mandiri, keputusan perawat',
 tuj:['Memastikan pasien dan pendamping aman melakukan CAPD sendiri di rumah','Perawat memutuskan lulus pelatihan atau menambah hari pelatihan'],
 ses:[
 {w:'20 mnt',t:'Kuis akhir',p:['8 soal gabungan, lulus 80% atau lebih, boleh diulang']},
@@ -708,7 +708,8 @@ body:has(.lg2){padding-bottom:0}.lg2 .orb{z-index:0}.lg2 .lc{z-index:1}
 .lg2 .lc{margin-top:64px;border-radius:30px;padding:0 20px 22px;animation:fup .55s ease both;border:1px solid rgba(255,255,255,.35)}
 .lg2 .lgo{position:relative;border-radius:30px}
 .lg2 .lgo::after{content:"";position:absolute;inset:0;border-radius:30px;animation:ring 2.6s ease-out infinite}
-.lg2 .tg{width:max-content;max-width:100%;margin:6px auto 0;padding:4px 12px;border-radius:20px;background:var(--pl);color:var(--pr);font-size:11.5px;font-weight:700;text-align:center}
+.tw{display:table;margin:0 auto;max-width:100%}.acr{display:flex;justify-content:space-between;align-items:baseline;width:0;min-width:100%;white-space:nowrap;margin-top:4px;font-size:12px;font-weight:600;color:var(--mu)}.acr span,.acr i{flex:none}.acr i{font-style:normal;opacity:.6}.acr b{color:var(--pr);font-weight:800;font-size:1.3em}
+.lg2 .tg{width:max-content;max-width:100%;margin:12px auto 0;padding:4px 12px;border-radius:20px;background:var(--pl);color:var(--pr);font-size:11.5px;font-weight:700;text-align:center}
 .lg2 label{font-weight:600;margin-top:12px}
 .lg2 input{padding:13px 14px;border-radius:14px;font-size:15px}
 .lg2 input:focus{outline:0;border-color:var(--p2);box-shadow:0 0 0 3px rgba(34,160,91,.22)}
@@ -717,7 +718,7 @@ body:has(.lg2){padding-bottom:0}.lg2 .orb{z-index:0}.lg2 .lc{z-index:1}
 .fg4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}
 .fg4 div{display:flex;align-items:center;gap:8px;background:var(--pl);border-radius:13px;padding:8px 10px;font-size:11.5px;font-weight:600;color:var(--tx);line-height:1.25}
 .fg4 i{font-style:normal;font-size:18px}
-.lg2 .ld{margin-top:12px;font-size:12px}
+.lg2 .ld{margin-top:16px;font-size:12px}
 .mdl{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .mdl .mbox{width:100%;max-width:460px;background:var(--cd);color:var(--tx);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto;animation:fup .3s ease both}
 .mdl ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
@@ -732,12 +733,22 @@ body:has(.lg2){padding-bottom:0}.lg2 .orb{z-index:0}.lg2 .lc{z-index:1}
 .sopd summary{list-style:none;cursor:pointer;font-size:14px}.sopd summary::-webkit-details-marker{display:none}.sopd h4{margin:12px 0 4px;font-size:12px;color:var(--pr);text-transform:uppercase;letter-spacing:.5px}
 .sopd ol{margin:4px 0;padding-left:22px;font-size:13.5px;line-height:1.55}.sopd .sh{list-style:none;margin:10px 0 2px -22px;font-weight:700;color:var(--pr);font-size:13px}
 .seg{display:flex;gap:6px;margin:4px 0 10px}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-weight:600;font-size:13px}.seg .on{background:var(--pl);border-color:var(--pr);color:var(--pr)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal u{text-decoration:none;font-size:10px;color:var(--mu);font-weight:700}.cl{font-weight:500;font-size:13px;padding:8px 0;border-radius:10px}.cl.ev{background:var(--pl);color:var(--pr);font-weight:800;cursor:pointer}.cl.dn{background:var(--pr);color:#fff}.cl.td{outline:2px solid var(--p2);outline-offset:-2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin:0 2px 0 8px;background:var(--pl)}.dot.dn{background:var(--pr)}.dot.td{background:none;outline:2px solid var(--p2);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){.lg.lg2,.lg2 .lc,.lg2 .lgo::after{animation:none}}
 </style>`);
 /* --- kredit di setiap halaman --- */
 function addBy(){document.querySelectorAll('.by').forEach(e=>e.remove());
  const m=document.querySelector('main');if(m){m.insertAdjacentHTML('beforeend',byHtml());return}
  const l=document.querySelector('.lc, .lg .cd');if(l)l.insertAdjacentHTML('beforeend',byHtml('bl'))}
+function fitAcr(){const a=$('acr'),t=$('wtt'),lc=document.querySelector('.lc');if(!a||!t||!lc)return;
+ const ls=parseFloat(getComputedStyle(t).letterSpacing)||0,tg=lc.clientWidth-44;
+ t.style.fontSize='36px';const rg=document.createRange();rg.selectNodeContents(t);const w0=rg.getBoundingClientRect().width-ls;
+ if(w0>0){t.style.fontSize=Math.max(28,Math.min(46,36*tg/w0))+'px'}
+ a.style.minWidth='calc(100% - '+ls+'px)';let f=14;a.style.fontSize=f+'px';
+ const w=()=>{let s=0;[...a.children].forEach(c=>s+=c.getBoundingClientRect().width);return s+(a.children.length-1)*9};
+ while(w()>a.clientWidth&&f>6){f-=.25;a.style.fontSize=f+'px'}}
+window.addEventListener('resize',fitAcr);if(document.fonts){document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitAcr);document.fonts.ready&&document.fonts.ready.then(fitAcr)}
 /* --- pasang di HP --- */
 const isStd=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -756,7 +767,7 @@ window.pasangApp=function(){if(isStd())return toast('Aplikasi sudah terpasang di
  insGuide()};
 /* --- halaman awal (login) --- */
 loginV=function(){const reg=CFG.reg!==0,ins=!isStd();
- return `<div class="lg lg2"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="lc"><div class="lgo"><img src="${LOGO}" alt=""></div><div class="lt">${esc(CFG.kop)}</div><h1 class="wt">${esc(CFG.app)}</h1><div class="tg">${esc(CFG.sub)}</div><div class="wl" style="margin-top:12px">${['Waspada','Edukasi','Lacak cairan','Asuhan perawat','Sahabat pasien'].map(w=>`<span><b>${w[0]}</b>${w.slice(1)}</span>`).join(' · ')}</div><label>Username</label><div id="uwr" style="position:relative"><input id="un" autocapitalize="none" autocomplete="off" placeholder="Ketik username atau nama..." oninput="usg()"><div id="usl" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--cd);border:1px solid var(--bd);border-radius:11px;max-height:200px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.2)"></div></div><label>Password</label><div style="position:relative"><input id="pin" type="password" autocomplete="current-password" placeholder="Masukkan password..." onkeydown="if(event.key=='Enter')login()"><a onclick="const e=$('pin');e.type=e.type=='password'?'text':'password'" style="position:absolute;right:14px;top:13px;color:var(--pr);font-size:13px;font-weight:700">Lihat</a></div><button class="bt" style="margin-top:18px;padding:14px;font-size:16px" onclick="login()">Masuk</button>${reg?'<div style="text-align:center;margin-top:14px"><a onclick="regGo(true)" style="font-size:14px;color:var(--pr);font-weight:700">Belum punya akun? Daftar di sini</a></div>':''}${ins?'<button class="bt ins" id="insBtn" onclick="pasangApp()">'+(dip?'📲 Pasang aplikasi di HP (1 ketuk)':'📲 Pasang aplikasi di HP')+'</button>':''}<div class="fg4"><div><i>📝</i>Catatan harian cairan</div><div><i>⚠️</i>Peringatan dini peritonitis</div><div><i>📚</i>Edukasi dan SOP CAPD</div><div><i>💬</i>Konsultasi perawat</div></div><div class="ld">${esc(CFG.app)} adalah aplikasi pendamping pasien CAPD di rumah: mencatat pergantian cairan harian, memantau balance dan tanda bahaya peritonitis, mengatur pengingat, menyediakan edukasi, serta konsultasi langsung dengan perawat. ${esc(CFG.sub)}.</div>${byHtml('bl')}</div></div>`};
+ return `<div class="lg lg2"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="lc"><div class="lgo"><img src="${LOGO}" alt=""></div><div class="lt">${esc(CFG.kop)}</div><div class="tw"><h1 class="wt" id="wtt">${esc(CFG.app)}</h1><div class="acr" id="acr">${['Waspada','Edukasi','Lacak cairan','Asuhan perawat','Sahabat pasien'].map(w=>`<span><b>${w[0]}</b>${w.slice(1)}</span>`).join('')}</div></div><div class="tg">${esc(CFG.sub)}</div><label>Username</label><div id="uwr" style="position:relative"><input id="un" autocapitalize="none" autocomplete="off" placeholder="Ketik username atau nama..." oninput="usg()"><div id="usl" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--cd);border:1px solid var(--bd);border-radius:11px;max-height:200px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.2)"></div></div><label>Password</label><div style="position:relative"><input id="pin" type="password" autocomplete="current-password" placeholder="Masukkan password..." onkeydown="if(event.key=='Enter')login()"><a onclick="const e=$('pin');e.type=e.type=='password'?'text':'password'" style="position:absolute;right:14px;top:13px;color:var(--pr);font-size:13px;font-weight:700">Lihat</a></div><button class="bt" style="margin-top:18px;padding:14px;font-size:16px" onclick="login()">Masuk</button>${reg?'<div style="text-align:center;margin-top:14px"><a onclick="regGo(true)" style="font-size:14px;color:var(--pr);font-weight:700">Belum punya akun? Daftar di sini</a></div>':''}${ins?'<button class="bt ins" id="insBtn" onclick="pasangApp()">'+(dip?'📲 Pasang aplikasi di HP (1 ketuk)':'📲 Pasang aplikasi di HP')+'</button>':''}<div class="ld">${esc(CFG.app)} adalah aplikasi pendamping pasien CAPD di rumah: mencatat pergantian cairan harian, memantau balance dan tanda bahaya peritonitis, mengatur pengingat, menyediakan edukasi, serta konsultasi langsung dengan perawat.</div>${byHtml('bl')}</div></div>`};
 /* --- password: minimal 3 angka, standar 123456 --- */
 pinV=function(){const f=(i,l)=>`<label>${l}</label><input id="${i}" type="password" inputmode="numeric" maxlength="12" autocomplete="off">`;
  return `<div class="cd"><h3>🔑 Ganti Password</h3><div class="mu">Password berupa angka, minimal 3 angka. Jangan dibagikan ke orang lain. Lupa password? Minta admin untuk mereset.</div>${f('p0','Password lama')}${f('p1','Password baru')}${f('p2','Ulangi password baru')}<button class="bt" onclick="setPin()">Simpan password baru</button></div>`};
@@ -766,7 +777,7 @@ draw=function(){
  if(U&&!_inS){_inS=true;const k=(U=='p'||U=='c')?U+me:'s'+su,cur=pinU[k]||'123456';
   if(cur==='123456'||cur==='0000'){if(U=='a')tab='pin';setTimeout(()=>toast('Password Anda masih standar. Sebaiknya ganti di menu Ganti Password'),600)}}
  if(!U)_inS=false;
- _dBy();addBy();
+ _dBy();addBy();fitAcr();
  const dw=$('dw');if(dw&&!isStd()&&!dw.querySelector('[data-ins]')){const out=[...dw.querySelectorAll('button')].find(b=>/Keluar/.test(b.textContent));if(out)out.insertAdjacentHTML('beforebegin','<button data-ins="1" onclick="dr(0);pasangApp()"><span>📲</span>Pasang di HP</button>')}};
 /* ===== SOP CAPD (di menu SOP dan Edukasi) ===== */
 let sopOpen={},eduMode='materi';
@@ -790,11 +801,11 @@ route=function(){
 /* ===== PELATIHAN CALON PASIEN ===== */
 let trDay=null,trQ={},trRe={};
 const qzOk=(q,id)=>{const e=(q.ev||{})[id];return !!e&&e.n>0&&e.s/e.n>=0.8};
-const nQz=TRN.days.filter(d=>d.quiz).length,nItm=Object.keys(TRK).length;
-rdy=q=>{const c=q.cl||{},a=Object.keys(TRK).filter(k=>c[k]).length+TRN.days.filter(d=>d.quiz&&qzOk(q,d.id)).length;return Math.round(a/(nItm+nQz)*100)};
-const siap=q=>{const c=q.cl||{};return Object.keys(TRK).filter(k=>TRK[k].by=='n').every(k=>c[k])&&TRN.days.filter(d=>d.quiz).every(d=>qzOk(q,d.id))};
+const hasQ=d=>d.quiz&&d.quiz.length>0;
+rdy=q=>{const c=q.cl||{},nq=TRN.days.filter(hasQ).length,ni=Object.keys(TRK).length,a=Object.keys(TRK).filter(k=>c[k]).length+TRN.days.filter(d=>hasQ(d)&&qzOk(q,d.id)).length;return ni+nq?Math.round(a/(ni+nq)*100):0};
+const siap=q=>{const c=q.cl||{};return Object.keys(TRK).filter(k=>TRK[k].by=='n').every(k=>c[k])&&TRN.days.filter(hasQ).every(d=>qzOk(q,d.id))};
 stt=q=>q.lulus||siap(q)?['Siap mandiri','']:rdy(q)>=60?['Hampir siap','a']:['Dalam pelatihan','a'];
-function dayPr(q,d){const c=q.cl||{},t=d.cek.length+(d.quiz?1:0),a=d.cek.filter(x=>c[x.k]).length+(d.quiz&&qzOk(q,d.id)?1:0);return [a,t]}
+function dayPr(q,d){const c=q.cl||{},t=d.cek.length+(hasQ(d)?1:0),a=d.cek.filter(x=>c[x.k]).length+(hasQ(d)&&qzOk(q,d.id)?1:0);return [a,t||1]}
 function trTog(i,k){const q=Q[i],it=TRK[k],stf=U=='n'||U=='a',mine=U=='c'&&me==i;if(!q||!it)return;
  if(!(stf||(mine&&it.by=='p')))return toast(mine?'Item ini divalidasi oleh perawat':'Hanya perawat yang bisa mengubah');
  q.cl=q.cl||{};q.cl[k]=q.cl[k]?0:1;redraw()}
@@ -811,22 +822,174 @@ function trQuiz(i,d){const q=Q[i],ev=(q.ev||{})[d.id],mine=U=='c'&&me==i,Z=d.qui
  const a=trQ[d.id]||{},n=Object.keys(a).length;
  return `<div class="cd"><h3>📝 Kuis evaluasi</h3><div class="mu">${Z.length} soal pilihan ganda. Lulus bila nilai 80% atau lebih. Boleh diulang. Terjawab ${n}/${Z.length}.</div>${Z.map((z,j)=>`<div style="margin-top:12px"><b>${j+1}. ${esc(z.q)}</b>${z.o.map((o,k)=>`<button class="opt ${a[j]===k?'on':''}" onclick="trPick('${d.id}',${j},${k})">${esc(o)}</button>`).join('')}</div>`).join('')}<button class="bt" onclick="trSend(${i},'${d.id}')">Kirim jawaban</button></div>`}
 function trDayV(i,d){const q=Q[i],cl=q.cl||{},ix=TRN.days.indexOf(d),pv=TRN.days[ix-1],nx=TRN.days[ix+1],stf=U=='n'||U=='a',mine=U=='c'&&me==i,can=k=>stf||(mine&&TRK[k].by=='p'),[a,t]=dayPr(q,d);
- const syar=d.id=='fin'?`<div class="cd"><h3>🎓 Syarat siap mandiri</h3>${[['Semua ceklis perawat terpenuhi',Object.keys(TRK).filter(k=>TRK[k].by=='n').every(k=>cl[k])],['Kuis hari 1, 2, 3 dan akhir lulus (80% atau lebih)',TRN.days.filter(x=>x.quiz).every(x=>qzOk(q,x.id))]].map(x=>`<div class="row"><span>${x[0]}</span><span>${x[1]?'✅':'⏳'}</span></div>`).join('')}${q.lulus?`<div class="tag" style="margin-top:8px">Dinyatakan lulus ${fd(q.lulus)} oleh ${esc(q.lulusOleh||'perawat')}</div>`:''}${stf?`<button class="bt" onclick="trLulus(${i})">${q.lulus?'Batalkan status lulus':'🎓 Nyatakan lulus pelatihan'}</button>`:''}</div>`:'';
+ const syar=(d.id=='fin'||(d===TRN.days[TRN.days.length-1]&&!TRN.days.some(x=>x.id=='fin')))?`<div class="cd"><h3>🎓 Syarat siap mandiri</h3>${[['Semua ceklis perawat terpenuhi',Object.keys(TRK).filter(k=>TRK[k].by=='n').every(k=>cl[k])],['Kuis hari 1, 2, 3 dan akhir lulus (80% atau lebih)',TRN.days.filter(hasQ).every(x=>qzOk(q,x.id))]].map(x=>`<div class="row"><span>${x[0]}</span><span>${x[1]?'✅':'⏳'}</span></div>`).join('')}${q.lulus?`<div class="tag" style="margin-top:8px">Dinyatakan lulus ${fd(q.lulus)} oleh ${esc(q.lulusOleh||'perawat')}</div>`:''}${stf?`<button class="bt" onclick="trLulus(${i})">${q.lulus?'Batalkan status lulus':'🎓 Nyatakan lulus pelatihan'}</button>`:''}</div>`:'';
  return `<button class="bk" onclick="trDay=null;draw()">← Semua hari pelatihan</button><div class="cd"><h3 style="font-size:16px">${d.ic} ${esc(d.t)}</h3><div class="mu">⏱ ${esc(d.dur)} · ${esc(d.met)}</div><div class="pg" style="margin:8px 0 2px"><i style="width:${Math.round(a/t*100)}%"></i></div><div class="mu">${a}/${t} selesai</div><h4 style="margin:10px 0 2px;font-size:13px">🎯 Tujuan</h4><ul class="tul">${d.tuj.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
  +`<div class="cd"><h3>📖 Kurikulum hari ini</h3>${d.ses.map((s,j)=>`<details class="trs" ${j==0?'open':''}><summary><span class="tag">${esc(s.w)}</span> <b>${esc(s.t)}</b></summary><ul>${s.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}${d.prak.length?`<div class="mu" style="margin-top:8px">🛠️ Praktik: ${esc(d.prak.join(' '))}</div>`:''}</div>`
  +`<div class="cd"><h3>✅ Daftar ceklis</h3><div class="mu" style="margin-bottom:4px">${mine?'Ketuk item bertanda Pasien setelah Anda paham. Item bertanda Perawat dinilai oleh perawat.':stf?'Ketuk untuk menandai selesai. Item bertanda Perawat adalah penilaian perawat.':'Hanya melihat.'}</div>${d.cek.map(c=>`<div class="row ck" ${(stf||mine)?`onclick="trTog(${i},'${c.k}')"`:''}><span><span class="tag ${c.by=='n'?'a':''}">${c.by=='n'?'Perawat':'Pasien'}</span> ${esc(c.x)}</span><span>${cl[c.k]?'✅':(c.by=='n'?'⏳':'⬜')}</span></div>`).join('')}</div>`
- +`<div class="cd"><h3>📋 Evaluasi</h3>${d.evl.map(x=>`<div style="font-size:13.5px">${esc(x)}</div>`).join('')}</div>`+(d.quiz?trQuiz(i,d):'')+syar
+ +`<div class="cd"><h3>📋 Evaluasi</h3>${d.evl.map(x=>`<div style="font-size:13.5px">${esc(x)}</div>`).join('')}</div>`+(hasQ(d)?trQuiz(i,d):'')+syar
  +`<div style="display:flex;gap:8px;margin-top:6px">${pv?`<button class="bt o" onclick="trDay='${pv.id}';draw()">← ${esc(pv.t.split(' · ')[0])}</button>`:''}${nx?`<button class="bt" onclick="trDay='${nx.id}';draw()">${esc(nx.t.split(' · ')[0])} →</button>`:''}</div>`}
-function trHome(i){const q=Q[i];if(!q)return '';
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let trCal=null;
+const trDate=(q,d)=>(q.jd||{})[d.id]||(q.t0?addD(q.t0,d.off!=null?d.off:TRN.days.indexOf(d)):'');
+function dayStat(q,d){const [a,t]=dayPr(q,d),dn=(q.dn||{})[d.id],dt=trDate(q,d);
+ if(dn||a>=t)return ['Selesai',''];if(!dt)return ['Belum dijadwalkan','a'];
+ if(dt<TODAY)return [a>0?'Berjalan, lewat jadwal':'Terlambat','r'];if(dt==TODAY)return ['Hari ini','a'];return ['Terjadwal','']}
+function trT0(i,v){const q=Q[i];if(!v)return;q.t0=v;toast('Tanggal mulai diatur. Jadwal tiap hari terisi otomatis');redraw()}
+function trJD(i,id,v){const q=Q[i];q.jd=q.jd||{};if(v)q.jd[id]=v;else delete q.jd[id];redraw()}
+function trDn(i,id){const q=Q[i];q.dn=q.dn||{};if(q.dn[id])delete q.dn[id];else q.dn[id]={t:TODAY,by:(S.find(s=>s.u==su)||{}).n||'Petugas'};redraw()}
+function trCalGo(n){const q=Q[trQi],b=trCal||(q.t0||TODAY).slice(0,7),[Y,M]=b.split('-').map(Number),d=new Date(Y,M-1+n,1);trCal=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');redraw()}
+let trQi=0;
+function calHtml(q){const b=trCal||(q.t0||TODAY).slice(0,7),[Y,M]=b.split('-').map(Number),dim=new Date(Y,M,0).getDate(),off=(new Date(Y,M-1,1).getDay()+6)%7,mp={};
+ TRN.days.forEach(d=>{const dt=trDate(q,d);if(dt)(mp[dt]=mp[dt]||[]).push(d)});
+ let c='';for(let i=0;i<off;i++)c+='<i></i>';
+ for(let n=1;n<=dim;n++){const ds=Y+'-'+String(M).padStart(2,'0')+'-'+String(n).padStart(2,'0'),L=mp[ds]||[],all=L.length&&L.every(d=>dayStat(q,d)[0]=='Selesai');
+  c+=`<b class="cl ${ds==TODAY?'td':''} ${L.length?(all?'dn':'ev'):''}" ${L.length?`onclick="trDay='${L[0].id}';draw()"`:''}>${n}</b>`}
+ return `<div class="row" style="border:0;padding:0 0 6px"><button class="bt s o" onclick="trCalGo(-1)">‹</button><b>${BLN[M-1]} ${Y}</b><button class="bt s o" onclick="trCalGo(1)">›</button></div><div class="cal"><u>Sen</u><u>Sel</u><u>Rab</u><u>Kam</u><u>Jum</u><u>Sab</u><u>Min</u>${c}</div><div class="mu" style="margin-top:8px"><span class="dot ev"></span> hari pelatihan <span class="dot dn"></span> selesai <span class="dot td"></span> hari ini</div>`}
+function raporHtml(q){const n=TRN.days.filter(hasQ).length,sc=TRN.days.filter(d=>hasQ(d)&&(q.ev||{})[d.id]).map(d=>{const e=q.ev[d.id];return e.s/e.n*100});
+ return `<div class="cd"><h3>📊 Rapor evaluasi</h3><table><tr><th>Hari</th><th>Kuis</th><th>Ceklis perawat</th><th>Status</th></tr>${TRN.days.map(d=>{const e=(q.ev||{})[d.id],cn=d.cek.filter(x=>x.by=='n'),cd=cn.filter(x=>(q.cl||{})[x.k]).length,st=dayStat(q,d);
+  return `<tr onclick="trDay='${d.id}';draw()" style="cursor:pointer"><td>${esc(d.t.split(' · ')[0])}</td><td>${hasQ(d)?(e?e.s+'/'+e.n+(qzOk(q,d.id)?' ✅':' ❌'):'belum'):'-'}</td><td>${cn.length?cd+'/'+cn.length:'-'}</td><td><span class="tag ${st[1]}">${st[0]}</span></td></tr>`}).join('')}</table><div class="mu" style="margin-top:8px">Rata-rata kuis: ${sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)+'%':'belum ada'} · kuis lulus ${TRN.days.filter(d=>hasQ(d)&&qzOk(q,d.id)).length}/${n}. Syarat siap mandiri: semua ceklis perawat terpenuhi dan semua kuis lulus (80% atau lebih).</div></div>`}
+function panduanHtml(stf){const L=stf?['Atur <b>tanggal mulai</b> pelatihan. Tanggal tiap hari terisi otomatis dan boleh diubah per hari.','Pada hari pelatihan, buka kartu hari itu. Jalankan sesi sesuai <b>kurikulum</b> (urutan, durasi, materi sudah tertulis).','Saat calon pasien praktik, ketuk item bertanda <b>Perawat</b> bila sudah benar. Item bertanda Pasien dicentang calon pasien sendiri.','Setelah hari itu selesai, ketuk <b>✔ Terlaksana</b> di kartu hari. Kalender berubah hijau.','Pantau <b>Rapor evaluasi</b>: nilai kuis dan ceklis perawat per hari.','Di <b>Evaluasi Akhir</b>, bila semua syarat terpenuhi ketuk Nyatakan lulus, lalu jadikan pasien CAPD aktif.']
+ :['Lihat <b>kalender</b>: tanggal hijau muda adalah hari pelatihan Anda. Ketuk tanggal atau kartu hari untuk membukanya.','Baca <b>kurikulum</b> hari itu lalu ikuti sesi bersama perawat.','Setelah paham, ketuk item bertanda <b>Pasien</b> pada daftar ceklis. Item bertanda Perawat dinilai perawat saat Anda praktik.','Kerjakan <b>kuis evaluasi</b>. Lulus bila nilai 80% atau lebih. Boleh diulang.','Lanjut ke hari berikutnya. Setelah semua ceklis dan kuis terpenuhi, perawat menyatakan Anda lulus dan siap mandiri.'];
+ return `<details class="cd" ${sopOpen.pdn?'open':''} ontoggle="sopOpen.pdn=this.open"><summary style="cursor:pointer"><b>📌 Panduan singkat ${stf?'untuk perawat':'pelatihan'}</b></summary><ol class="tul" style="padding-left:22px">${L.map(x=>'<li>'+x+'</li>').join('')}</ol></details>`}
+function trHome(i){const q=Q[i];if(!q)return '';trQi=i;
  if(trDay){const d=TRN.days.find(x=>x.id==trDay);if(d)return trDayV(i,d);trDay=null}
- const r=rdy(q),s=stt(q),mine=U=='c'&&me==i;
+ const r=rdy(q),s=stt(q),mine=U=='c'&&me==i,stf=U=='n'||U=='a';
+ const sch=q.t0?`<div class="cd"><h3>🗓️ Kalender pelatihan</h3>${stf?`<div class="row" style="padding:0 0 8px"><span class="mu">Mulai pelatihan</span><input type="date" value="${q.t0}" style="width:auto" onchange="trT0(${i},this.value)"></div>`:''}${calHtml(q)}</div>`
+  :`<div class="cd"><h3>🗓️ Jadwal pelatihan</h3>${stf?`<div class="mu">Pilih tanggal mulai. Jadwal tiap hari terisi otomatis.</div><input type="date" onchange="trT0(${i},this.value)" style="margin-top:6px">`:'<div class="mu">Jadwal belum diatur oleh perawat. Tanyakan ke perawat CAPD.</div>'}</div>`;
  return (mine?`<div class="cd"><div class="hero"><div class="ring" style="background:conic-gradient(var(--pr) ${r*3.6}deg,var(--bd) 0)"><div>${r}%<small>siap</small></div></div><div><b style="font-size:16px">Halo, ${esc(q.n.split(' ')[1]||q.n)} 👋</b><div style="margin:4px 0"><span class="tag ${s[1]}">${s[0]}</span></div><div class="mu">Tujuan: mandiri melakukan pergantian cairan sendiri di rumah</div></div></div></div>`:'')
- +`<div class="cd"><h3>🗓️ Program pelatihan CAPD</h3><div class="mu">Hari 0 asesmen, lalu 3 hari pelatihan: Kognitif, Keterampilan, Mandiri. Ketuk satu hari untuk melihat kurikulum, ceklis, dan evaluasi.</div><details style="margin-top:8px"><summary class="mu" style="cursor:pointer">Prinsip pelatihan</summary><ul class="tul">${TRN.prinsip.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div>`
- +TRN.days.map(d=>{const [a,t]=dayPr(q,d),ev=d.quiz&&(q.ev||{})[d.id];return `<div class="cd tday" onclick="trDay='${d.id}';draw()"><div class="row" style="padding:0;border:0"><b>${d.ic} ${esc(d.t)}</b><span class="tag ${a==t?'':'a'}">${a}/${t}</span></div><div class="mu">⏱ ${esc(d.dur)}${ev?' · kuis '+ev.s+'/'+ev.n:''}</div><div class="pg"><i style="width:${Math.round(a/t*100)}%"></i></div></div>`}).join('')
+ +panduanHtml(stf)+sch
+ +`<div class="cd"><h3>📖 Program: ${TRN.days.length} tahap</h3><div class="mu">Ketuk satu hari untuk melihat kurikulum, ceklis, dan evaluasi.</div><details style="margin-top:8px"><summary class="mu" style="cursor:pointer">Prinsip pelatihan</summary><ul class="tul">${TRN.prinsip.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div>`
+ +TRN.days.map(d=>{const [a,t]=dayPr(q,d),ev=hasQ(d)&&(q.ev||{})[d.id],dt=trDate(q,d),st=dayStat(q,d),dn=(q.dn||{})[d.id];
+  return `<div class="cd tday" onclick="trDay='${d.id}';draw()"><div class="row" style="padding:0;border:0"><b>${d.ic} ${esc(d.t)}</b><span class="tag ${st[1]}">${st[0]}</span></div><div class="mu">${dt?'📅 '+fd(dt)+' · ':''}⏱ ${esc(d.dur)} · ${a}/${t} selesai${ev?' · kuis '+ev.s+'/'+ev.n:''}</div><div class="pg"><i style="width:${Math.round(a/t*100)}%"></i></div>${dn?`<div class="mu" style="margin-top:4px">✔ Terlaksana ${fd(dn.t)} oleh ${esc(dn.by||'')}</div>`:''}${stf?`<div class="row" style="padding:8px 0 0;border:0" onclick="event.stopPropagation()"><input type="date" value="${dt}" style="width:auto;padding:6px" onchange="trJD(${i},'${d.id}',this.value)"><button class="bt s ${dn?'o':''}" onclick="trDn(${i},'${d.id}')">${dn?'Batal terlaksana':'✔ Terlaksana'}</button></div>`:''}</div>`}).join('')
+ +raporHtml(q)
  +`<div class="cd"><h3>🔁 Pelatihan ulang disarankan bila</h3><ul class="tul">${TRN.ulang.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><details class="cd"><summary class="mu" style="cursor:pointer">📚 Referensi kurikulum</summary><ul class="tul">${TRN.ref.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
 cView=function(){const q=Q[me];if(!q)return '';if(tab=='sop')return sopPage();if(tab=='edu')return '<h2>Edukasi</h2>'+eduList();if(tab=='chat')return '<h2>Tanya perawat</h2>'+chatBox('q'+me);return trHome(me)};
 qDet=function(i){const q=Q[i],r=rdy(q),s=stt(q);
  return `<button class="bk" style="color:#fff" onclick="sel=null;trDay=null;draw()">← Kembali</button><div class="cd"><h3 style="font-size:17px">${esc(q.n)}</h3><div class="mu">${ageOf(q)} th · Calon pasien CAPD${q.hp?' · '+esc(q.hp):''}</div><div style="margin-top:6px"><span class="tag ${s[1]}">${s[0]}</span> <span class="tag">${r}% siap</span></div><div class="pg" style="margin-top:8px"><i style="width:${r}%"></i></div></div>`+trHome(i)+((U=='n'||U=='a')?`<button class="bt" onclick="me='q${i}';tab='chat';draw()">💬 Chat</button>`:'')};
+
+
+/* ===== ADMIN: kelola pengguna lengkap (edit, ubah peran, reset, nonaktif, hapus) ===== */
+let uEd=null,uFl='all',uQ2='';
+const RNL={p:'Pasien CAPD',c:'Calon pasien',n:'Perawat CAPD',d:'Dokter',a:'Administrator'};
+function uList(){return [...S.map(s=>({k:'s'+s.u,n:s.n,r:s.r,un:s.u,tl:s.tl,x:''})),...P.map((p,i)=>({k:'p'+i,n:p.n,r:'p',un:un(p),tl:p.tl,x:p.st=='non'?' · NONAKTIF':''})),...Q.map((q,i)=>({k:'c'+i,n:q.n,r:'c',un:un(q),tl:q.tl,x:''}))].sort((a,b)=>a.n.localeCompare(b.n))}
+function uRows(){const q=uQ2.toLowerCase(),L=uList().filter(x=>(uFl=='all'||x.r==uFl)&&(!q||x.n.toLowerCase().includes(q)||String(x.un).toLowerCase().includes(q)));
+ return L.length?L.map(x=>`<div class="row" onclick="uEd='${x.k}';draw()" style="cursor:pointer"><div style="min-width:0"><b>${esc(x.n)}</b><div class="mu">${esc(x.un)} · ${RNL[x.r]||x.r}${x.x}${x.tl?' · lahir '+fd(x.tl):''}</div></div><span class="tag">✏️ Edit</span></div>`).join(''):'<div class="mu">Tidak ada pengguna.</div>'}
+function uRec(k){if(!k)return null;const t=k[0],v=k.slice(1);
+ if(t=='s'){const o=S.find(s=>s.u==v);return o&&{t,o,v,n:o.n,un:o.u,tl:o.tl,r:o.r}}
+ if(t=='p'){const o=P[+v];return o&&{t,o,i:+v,n:o.n,un:un(o),tl:o.tl,r:'p'}}
+ if(t=='c'){const o=Q[+v];return o&&{t,o,i:+v,n:o.n,un:un(o),tl:o.tl,r:'c'}}return null}
+const canRmP=i=>DY.slice(i).every(D=>!D||!Object.keys(D).length);
+function shiftKeys(pre,i,last,chatPre){for(let j=i;j<=last;j++){const v=pinU[pre+(j+1)];if(v!==undefined)pinU[pre+j]=v;else delete pinU[pre+j];
+ const a=chatPre+(j+1),b=chatPre+j;if(C[a]!==undefined)C[b]=C[a];else if(C[b]!==undefined)C[b]=[]}}
+function rmQ(i){Q.splice(i,1);shiftKeys('c',i,Q.length,'q');sel=null}
+function rmP(i){P.splice(i,1);PF.splice(i,1);DY.splice(i,1);shiftKeys('p',i,P.length,'');sel=null;cp=-1}
+function uEditCard(){const r=uRec(uEd);if(!r){uEd=null;return ''}const self=r.t=='s'&&r.v==su;
+ return `<div class="cd" style="border:2px solid var(--pr)"><h3>✏️ Edit pengguna</h3>
+<label>Nama lengkap</label><input id="eu_n" value="${esc(r.n)}">
+<label>Username</label><input id="eu_u" value="${esc(r.un)}" autocapitalize="none" autocomplete="off">
+<label>Tanggal lahir</label><input id="eu_t" type="date" value="${esc(r.tl||'')}">
+<label>Peran ${self?'(akun yang sedang dipakai, tidak bisa diubah)':''}</label><select id="eu_r" ${self?'disabled':''}>${['p','c','n','d','a'].map(x=>`<option value="${x}" ${x==r.r?'selected':''}>${RNL[x]}</option>`).join('')}</select>
+${r.t=='p'?`<label>No. RM</label><input id="eu_m" value="${esc((PF[r.i]||{}).rm||'')}">`:''}
+<div class="mu" style="margin-top:6px">Mengubah peran memindahkan akun, misalnya perawat yang salah didaftarkan sebagai pasien. Password ikut dipindahkan.</div>
+<button class="bt" onclick="uSave()">💾 Simpan perubahan</button>
+<h3 style="margin:16px 0 4px">🔑 Password</h3><div class="mu">Isi password baru (minimal 3 angka) lalu Ganti, atau Std untuk 123456.</div>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="rp_${uEd}" inputmode="numeric" maxlength="12" value="123456" style="text-align:center"><button class="bt s o" onclick="rstK('${uEd}')">Ganti</button><button class="bt s" onclick="rstK('${uEd}',1)">Std</button></div>
+${r.t=='p'?`<button class="bt o" onclick="uAktif(${r.i})">${r.o.st=='non'?'✅ Aktifkan kembali akun':'⏸️ Nonaktifkan akun (data tetap tersimpan)'}</button>`:''}
+<button class="bt d" onclick="uDel()">🗑️ Hapus akun</button><button class="bt o" onclick="uEd=null;draw()">Tutup</button></div>`}
+function usersCard(){const L=uList(),cnt=r=>L.filter(x=>r=='all'||x.r==r).length;
+ return (uEd?uEditCard():'')+`<div class="cd"><h3>👥 Daftar pengguna (${L.length})</h3><input id="uq" placeholder="Cari nama atau username..." value="${esc(uQ2)}" oninput="uQ2=this.value;$('ulist').innerHTML=uRows()"><div style="margin:8px 0 2px">${[['all','Semua'],['a','Admin'],['n','Perawat'],['d','Dokter'],['p','Pasien'],['c','Calon']].map(f=>`<span class="ch" style="${uFl==f[0]?'background:var(--pr);color:#fff':''}" onclick="uFl='${f[0]}';draw()">${f[1]} ${cnt(f[0])}</span>`).join('')}</div><div id="ulist">${uRows()}</div></div>`}
+{const _kuF=kuV;kuV=function(){const h=_kuF(),ix=h.indexOf('<div class="cd"><h3>🔑 Reset password');return (ix>0?h.slice(0,ix):h)+usersCard()}}
+function uSave(){const r=uRec(uEd);if(!r)return;const nm=$('eu_n').value.trim(),us=$('eu_u').value.trim().toLowerCase().replace(/[^a-z0-9]/g,''),tl=$('eu_t').value,role=$('eu_r').disabled?r.r:$('eu_r').value,rm=$('eu_m')?$('eu_m').value.trim():'';
+ if(!nm||!us)return toast('Nama dan username wajib diisi');
+ if(P.some((p,i)=>un(p)==us&&!(r.t=='p'&&r.i==i))||Q.some((q,i)=>un(q)==us&&!(r.t=='c'&&r.i==i))||S.some(s=>s.u==us&&!(r.t=='s'&&r.v==s.u)))return toast('Username sudah dipakai');
+ const age=tl?+umur(tl):(r.o.u||0),f={nm,us,tl,age,rm};
+ if(role!=r.r)return uConv(r,role,f);
+ if(r.t=='s'){if(us!=r.v){if(pinU['s'+r.v]!==undefined)pinU['s'+us]=pinU['s'+r.v];delete pinU['s'+r.v];if(r.v==su)su=us;r.o.u=us}r.o.n=nm;r.o.tl=tl;uEd='s'+r.o.u}
+ else{r.o.n=nm;r.o.un=us;r.o.tl=tl;r.o.u=age;if(r.t=='p')PF[r.i].rm=rm}
+ toast('Perubahan disimpan ✔');draw()}
+function uConv(r,to,f){const stf=x=>'nda'.includes(x);
+ if(r.t=='s'&&r.v==su)return toast('Peran akun yang sedang dipakai tidak bisa diubah');
+ if(r.t=='s'&&r.o.r=='a'&&S.filter(s=>s.r=='a').length<2)return toast('Harus ada minimal satu administrator');
+ if(r.t=='p'&&!canRmP(r.i))return toast('Pasien ini sudah punya catatan harian, tidak bisa dipindahkan. Gunakan Nonaktifkan.');
+ if(!konf('uc','Ketuk Simpan sekali lagi untuk memindahkan akun ke peran '+RNL[to]))return;
+ const pw=pinU[r.t=='s'?'s'+r.v:r.t+r.i]||'123456';
+ if(r.t=='s'&&stf(to)){r.o.r=to;r.o.n=f.nm;r.o.tl=f.tl;if(f.us!=r.v){pinU['s'+f.us]=pw;delete pinU['s'+r.v];r.o.u=f.us}toast('Peran diubah ke '+RNL[to]+' ✔');uEd='s'+r.o.u;return draw()}
+ if(r.t=='s'){S.splice(S.indexOf(r.o),1);delete pinU['s'+r.v]}else if(r.t=='c')rmQ(r.i);else rmP(r.i);
+ let nk;
+ if(stf(to)){S.push({u:f.us,n:f.nm,r:to,tl:f.tl});pinU['s'+f.us]=pw;nk='s'+f.us}
+ else if(to=='p'){P.push({n:f.nm,u:f.age,tl:f.tl,un:f.us,tsd:TODAY,nxt:addD(TODAY,60),stok:0,bb:0,td:'-',ex:'Bersih',per:[],logs:[],h:[0,0,0,0,0,0,0],last:'-'});PF.push({rm:f.rm||'',jk:'',gd:'',pk:'',kom:'',alg:'',mulai:TODAY,res:'',kel:'',ranap:[],trf:[]});const ni=P.length-1;pinU['p'+ni]=pw;try{recalc(ni)}catch(e){}nk='p'+ni}
+ else{Q.push({n:f.nm,u:f.age,tl:f.tl,un:f.us,tm:[0,0,0,0,0,0],pe:[0,0,0,0,0,0],k:[0,0,0,0,0,0]});pinU['c'+(Q.length-1)]=pw;nk='c'+(Q.length-1)}
+ uEd=nk;toast('Akun dipindahkan ke '+RNL[to]+' ✔');draw()}
+function uAktif(i){const p=P[i];if(!p)return;if(p.st=='non')delete p.st;else p.st='non';toast(p.st=='non'?'Akun dinonaktifkan':'Akun diaktifkan');draw()}
+function uDel(){const r=uRec(uEd);if(!r)return;
+ if(r.t=='s'){if(r.v==su)return toast('Tidak bisa menghapus akun yang sedang dipakai');if(r.o.r=='a'&&S.filter(s=>s.r=='a').length<2)return toast('Harus ada minimal satu administrator')}
+ if(r.t=='p'&&!canRmP(r.i))return toast('Pasien sudah punya catatan harian. Gunakan Nonaktifkan agar data tetap tersimpan');
+ const n=r.t=='p'&&r.o.logs&&r.o.logs.length?' beserta '+r.o.logs.length+' catatan':'';
+ if(!konf('ud'+uEd,'Ketuk Hapus akun sekali lagi untuk menghapus '+r.n+n+' secara permanen'))return;
+ if(r.t=='s'){S.splice(S.indexOf(r.o),1);delete pinU['s'+r.v]}else if(r.t=='c')rmQ(r.i);else rmP(r.i);
+ uEd=null;toast('Akun dihapus ✔');draw()}
+
+/* ===== ADMIN: editor kurikulum training ===== */
+const TRN0=JSON.parse(JSON.stringify(TRN));
+let TRX=false,kMode=null,kdr=null,kNew=false;
+function rebuildTRK(){for(const k in TRK)delete TRK[k];TRN.days.forEach(d=>d.cek.forEach(c=>{TRK[c.k]=c}))}
+{const _en=ENT;ENT=()=>{const o=_en();
+ if(TRX==='reset')o.TRM={on:0};
+ else if(TRX){o.TRM={on:1,ids:TRN.days.map(d=>d.id),ref:TRN.ref,prinsip:TRN.prinsip,ulang:TRN.ulang};TRN.days.forEach(d=>o['TRD_'+d.id]=d)}
+ return o}}
+function trLoad(){try{if(!RAW.TRM)return;const m=JSON.parse(RAW.TRM);
+ if(!m.on){if(TRX){TRN.days=JSON.parse(JSON.stringify(TRN0.days));TRN.ref=[...TRN0.ref];TRN.prinsip=[...TRN0.prinsip];TRN.ulang=[...TRN0.ulang]}TRX=false}
+ else{const days=(m.ids||[]).map(id=>{try{return RAW['TRD_'+id]?JSON.parse(RAW['TRD_'+id]):null}catch(e){return null}}).filter(Boolean);
+  if(days.length){days.forEach(d=>{d.cek=d.cek||[];d.ses=d.ses||[];d.tuj=d.tuj||[];d.prak=d.prak||[];d.evl=d.evl||[]});TRN.days=days;TRN.ref=m.ref||TRN.ref;TRN.prinsip=m.prinsip||TRN.prinsip;TRN.ulang=m.ulang||TRN.ulang;TRX=true}}
+ rebuildTRK();const e=ENT();snap={};for(const k in e)snap[k]=js(e[k])}catch(x){}}
+let trSig='';
+function trChk(){const m=RAW.TRM||'';let sig=m;try{((JSON.parse(m||'{}').ids)||[]).forEach(id=>sig+='|'+(RAW['TRD_'+id]||''))}catch(e){}if(sig!==trSig){trSig=sig;trLoad()}}
+{const _d3=draw;draw=function(){trChk();_d3()}}
+const kc=o=>JSON.parse(JSON.stringify(o));
+function kF(p,v){const a=p.split('.');let o=kdr;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+function kL(p,v){kF(p,v.split('\n').map(s=>s.trim()).filter(Boolean))}
+function kArr(p){let o=kdr;p.split('.').forEach(x=>o=o[x]);return o}
+function kMv(p,j,d){const a=kArr(p),k=j+d;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];redraw()}
+function kRm(p,j){if(!konf('kr'+p+j,'Ketuk sekali lagi untuk menghapus'))return;kArr(p).splice(j,1);redraw()}
+function kAdd(p,o){kArr(p).push(o);redraw()}
+const kIn=(p,v,ph)=>`<input value="${esc(v==null?'':v)}" oninput="kF('${p}',this.value)" ${ph?`placeholder="${ph}"`:''}>`;
+const kTa=(p,a,r)=>`<textarea rows="${r||4}" oninput="kL('${p}',this.value)">${esc((a||[]).join('\n'))}</textarea>`;
+function kOpen(id){const d=TRN.days.find(x=>x.id==id);if(!d)return;kdr=kc(d);kdr.quiz=kdr.quiz||[];kNew=false;kMode=id;draw()}
+function kNewDay(){const mx=TRN.days.reduce((m,d)=>Math.max(m,d.off||0),-1);kdr={id:'d'+Date.now().toString(36),ic:'📅',off:mx+1,t:'Hari '+(TRN.days.length)+' · Judul hari',dur:'±3 jam',met:'',tuj:[],ses:[],prak:[],cek:[],evl:[],quiz:[]};kNew=true;kMode='new';draw()}
+function kBack(){kMode=null;kdr=null;draw()}
+function kDay(){const d=kdr;
+ return `<button class="bk" onclick="kBack()">← Kembali ke daftar hari</button>
+<div class="cd"><h3>${kNew?'➕ Hari / tahap baru':'✏️ Edit hari / tahap'}</h3>
+<label>Ikon (emoji)</label>${kIn('ic',d.ic)}
+<label>Judul (contoh: Hari 1 · Kognitif: Mengenal CAPD)</label>${kIn('t',d.t)}
+<label>Durasi</label>${kIn('dur',d.dur)}
+<label>Metode</label>${kIn('met',d.met)}
+<label>Jadwal: hari ke- dari tanggal mulai (0 = hari mulai, 1 = besoknya, dst)</label><input type="number" min="0" value="${d.off||0}" oninput="kF('off',Math.max(0,+this.value||0))">
+<label>Tujuan (satu per baris)</label>${kTa('tuj',d.tuj,3)}</div>
+<div class="cd"><h3>📖 Sesi dan materi (${d.ses.length})</h3>${d.ses.map((s,j)=>`<div class="kbox"><b>Sesi ${j+1}</b><label>Waktu</label>${kIn('ses.'+j+'.w',s.w)}<label>Judul sesi</label>${kIn('ses.'+j+'.t',s.t)}<label>Isi materi (satu poin per baris)</label>${kTa('ses.'+j+'.p',s.p,5)}<div class="krow"><button class="bt s o" onclick="kMv('ses',${j},-1)">▲</button><button class="bt s o" onclick="kMv('ses',${j},1)">▼</button><button class="bt s d" onclick="kRm('ses',${j})">🗑️ Hapus</button></div></div>`).join('')}<button class="bt o" onclick="kAdd('ses',{w:'30 mnt',t:'Sesi baru',p:[]})">➕ Tambah sesi</button><label>Praktik (satu per baris)</label>${kTa('prak',d.prak,2)}</div>
+<div class="cd"><h3>✅ Daftar ceklis (${d.cek.length})</h3><div class="mu">Pasien: dicentang calon pasien. Perawat: dinilai perawat saat praktik.</div>${d.cek.map((c,j)=>`<div class="kbox"><label>Butir ${j+1}</label>${kIn('cek.'+j+'.x',c.x)}<select onchange="kF('cek.${j}.by',this.value)"><option value="p" ${c.by=='p'?'selected':''}>Dicentang pasien</option><option value="n" ${c.by=='n'?'selected':''}>Dinilai perawat</option></select><div class="krow"><button class="bt s o" onclick="kMv('cek',${j},-1)">▲</button><button class="bt s o" onclick="kMv('cek',${j},1)">▼</button><button class="bt s d" onclick="kRm('cek',${j})">🗑️ Hapus</button></div></div>`).join('')}<button class="bt o" onclick="kAdd('cek',{k:'x'+Math.random().toString(36).slice(2,8),by:'p',x:''})">➕ Tambah butir ceklis</button></div>
+<div class="cd"><h3>📋 Evaluasi</h3><label>Keterangan evaluasi hari ini (satu per baris)</label>${kTa('evl',d.evl,2)}<h3 style="margin-top:14px">📝 Soal kuis (${d.quiz.length})</h3><div class="mu">Lulus bila nilai 80% atau lebih. Kosongkan bila hari ini tanpa kuis.</div>${d.quiz.map((z,j)=>`<div class="kbox"><b>Soal ${j+1}</b><textarea rows="2" oninput="kF('quiz.${j}.q',this.value)">${esc(z.q)}</textarea><label>Pilihan jawaban (satu per baris, minimal 2)</label>${kTa('quiz.'+j+'.o',z.o,3)}<label>Nomor jawaban yang benar (1, 2, 3...)</label><input type="number" min="1" value="${z.a+1}" oninput="kF('quiz.${j}.a',Math.max(0,(+this.value||1)-1))"><label>Pembahasan</label>${kIn('quiz.'+j+'.e',z.e)}<div class="krow"><button class="bt s o" onclick="kMv('quiz',${j},-1)">▲</button><button class="bt s o" onclick="kMv('quiz',${j},1)">▼</button><button class="bt s d" onclick="kRm('quiz',${j})">🗑️ Hapus</button></div></div>`).join('')}<button class="bt o" onclick="kAdd('quiz',{q:'',o:['','',''],a:0,e:''})">➕ Tambah soal</button></div>
+<button class="bt" onclick="kSave()">💾 Simpan hari ini</button><button class="bt o" onclick="kBack()">Batal</button>`}
+function kSave(){const d=kdr;d.t=(d.t||'').trim();if(!d.t)return toast('Judul hari wajib diisi');
+ d.cek=d.cek.filter(c=>c.x&&c.x.trim());d.cek.forEach(c=>{c.x=c.x.trim();if(!c.k)c.k='x'+Math.random().toString(36).slice(2,8)});
+ d.ses=d.ses.filter(s=>s.t&&s.t.trim());
+ const bad=d.quiz.findIndex(z=>!z.q.trim()||z.o.length<2||z.a<0||z.a>=z.o.length);if(bad>=0)return toast('Soal '+(bad+1)+': isi pertanyaan, minimal 2 pilihan, dan nomor jawaban benar yang sesuai');
+ const ix=TRN.days.findIndex(x=>x.id==d.id);if(ix<0)TRN.days.push(d);else TRN.days[ix]=d;
+ TRX=true;rebuildTRK();kMode=null;kdr=null;toast('Kurikulum disimpan ✔');draw()}
+function kMoveDay(ix,dir){const k=ix+dir;if(k<0||k>=TRN.days.length)return;[TRN.days[ix],TRN.days[k]]=[TRN.days[k],TRN.days[ix]];TRX=true;draw()}
+function kDelDay(ix){if(TRN.days.length<2)return toast('Minimal harus ada satu hari');const d=TRN.days[ix];if(!konf('kd'+d.id,'Ketuk sekali lagi untuk menghapus "'+d.t.split(' · ')[0]+'" dari kurikulum'))return;TRN.days.splice(ix,1);TRX=true;rebuildTRK();toast('Hari dihapus');draw()}
+function kMeta0(){kdr={prinsip:[...TRN.prinsip],ulang:[...TRN.ulang],ref:[...TRN.ref]};kMode='meta';draw()}
+function kMeta(){return `<button class="bk" onclick="kBack()">← Kembali</button><div class="cd"><h3>📚 Prinsip, pelatihan ulang, referensi</h3><label>Prinsip pelatihan (satu per baris)</label>${kTa('prinsip',kdr.prinsip,6)}<label>Pelatihan ulang disarankan bila (satu per baris)</label>${kTa('ulang',kdr.ulang,5)}<label>Referensi kurikulum (satu per baris)</label>${kTa('ref',kdr.ref,8)}<button class="bt" onclick="kSaveMeta()">💾 Simpan</button><button class="bt o" onclick="kBack()">Batal</button></div>`}
+function kSaveMeta(){TRN.prinsip=kdr.prinsip;TRN.ulang=kdr.ulang;TRN.ref=kdr.ref;TRX=true;kMode=null;kdr=null;toast('Disimpan ✔');draw()}
+function kReset(){if(!konf('krs','Ketuk sekali lagi: kurikulum kembali ke bawaan (semua perubahan admin hilang)'))return;TRN.days=kc(TRN0.days);TRN.ref=[...TRN0.ref];TRN.prinsip=[...TRN0.prinsip];TRN.ulang=[...TRN0.ulang];TRX='reset';rebuildTRK();toast('Kurikulum dipulihkan ke bawaan');draw()}
+function kurV(){if(kMode=='meta')return kMeta();if(kMode&&kdr)return kDay();
+ return `<div class="cd"><h3>🧩 Kurikulum Training CAPD</h3><div class="mu">${TRN.days.length} tahap · status: <b>${TRX?'disesuaikan admin':'bawaan (SOP RS dan ISPD)'}</b>. Perubahan langsung dipakai semua calon pasien dan tersimpan di server. Hari berkode Evaluasi Akhir (atau hari terakhir) menampilkan tombol lulus untuk perawat.</div></div>`
+ +TRN.days.map((d,ix)=>`<div class="cd"><b>${d.ic} ${esc(d.t)}</b><div class="mu">${esc(d.dur)} · hari ke-${d.off!=null?d.off:ix} dari mulai · ${d.ses.length} sesi · ${d.cek.length} ceklis · ${(d.quiz||[]).length} soal</div><div style="display:flex;gap:6px;margin-top:8px"><button class="bt s" onclick="kOpen('${d.id}')">✏️ Edit</button><button class="bt s o" onclick="kMoveDay(${ix},-1)">▲</button><button class="bt s o" onclick="kMoveDay(${ix},1)">▼</button><button class="bt s d" onclick="kDelDay(${ix})">🗑️</button></div></div>`).join('')
+ +`<button class="bt" onclick="kNewDay()">➕ Tambah hari / tahap</button><button class="bt o" onclick="kMeta0()">📚 Prinsip, pelatihan ulang, referensi</button><button class="bt o" onclick="kReset()">↩️ Pulihkan kurikulum bawaan</button>`}
+TABS.a.splice(1,0,['kur','🧩','Kurikulum Training']);
+{const _r2=route;route=function(){if(tab=='kur'&&U=='a')return kurV();return _r2()}}
+{const _g2=go;go=function(t){kMode=null;kdr=null;uEd=null;_g2(t)}}
+document.head.insertAdjacentHTML('beforeend','<style>.kbox{border:1px dashed var(--bd);border-radius:14px;padding:10px;margin:10px 0}.krow{display:flex;gap:6px;margin-top:8px}.kbox textarea,.cd textarea{resize:vertical;min-height:44px}</style>');
 
 
 draw();
