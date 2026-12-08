@@ -1022,4 +1022,41 @@ draw=function(){
  _drS()};
 })();
 
+
+/* ===== Penanda angka pesan chat belum dibaca (seperti WhatsApp, tampil saat aplikasi dibuka) ===== */
+(function(){
+const STF=['n','d','a'];
+const vk=()=>U=='p'?'p:'+un(P[me]):U=='c'?'c:'+un(Q[me]):'s:'+su;
+const RK=()=>'capd_rd_'+vk();
+const rd=()=>{try{return JSON.parse(localStorage.getItem(RK())||'null')}catch(e){return null}};
+const wr=o=>{try{localStorage.setItem(RK(),JSON.stringify(o))}catch(e){}};
+const other=m=>(U=='p'||U=='c')?STF.includes(m.f):(m.f=='p'||m.f=='c');
+const curKey=()=>U=='c'?'q'+me:String(me);
+function calc(){
+ if(!U||U=='d')return {};
+ if(U=='p'&&!P[me])return {};
+ if(U=='c'&&!Q[me])return {};
+ if(ON&&!LOADED)return {};
+ let o=rd();
+ if(!o){o={r:{}};Object.keys(C).forEach(k=>{o.r[k]=(C[k]||[]).length});wr(o)}
+ if(tab=='chat'){const k=curKey();if(C[k]&&o.r[k]!==C[k].length){o.r[k]=C[k].length;wr(o)}}
+ const keys=U=='p'?[String(me)]:U=='c'?['q'+me]:Object.keys(C),out={};
+ keys.forEach(k=>{const n=(C[k]||[]).slice(o.r[k]||0).filter(other).length;if(n)out[k]=n});
+ return out}
+function badges(){
+ document.querySelectorAll('.nbd').forEach(e=>e.remove());
+ const m=calc(),tot=Object.values(m).reduce((a,b)=>a+b,0);
+ if(!tot)return;
+ const t=n=>'<i class="nbd">'+(n>99?'99+':n)+'</i>',has=(b,s)=>(b.getAttribute('onclick')||'').indexOf(s)>=0;
+ const nb=[...document.querySelectorAll('nav button')];
+ const tg=nb.find(b=>has(b,"go('chat')"))||nb.find(b=>has(b,'dr(1)'));
+ if(tg)tg.insertAdjacentHTML('beforeend',t(tot));
+ const db=[...document.querySelectorAll('#dw button')].find(b=>has(b,"go('chat')"));
+ if(db)db.insertAdjacentHTML('beforeend',t(tot));
+ document.querySelectorAll('.ch').forEach(e=>{const a=e.getAttribute('onclick')||'',x=a.match(/me='q(\d+)'/),y=a.match(/me=(\d+);/),k=x?'q'+x[1]:y?y[1]:null;if(k&&m[k])e.insertAdjacentHTML('beforeend',t(m[k]))})}
+document.head.insertAdjacentHTML('beforeend','<style>nav button{position:relative}.nbd{position:absolute;top:3px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}#dw .nbd{position:static;display:inline-block;margin-left:8px;box-shadow:none}.ch .nbd{position:static;display:inline-block;margin-left:5px;height:16px;min-width:16px;line-height:16px;font-size:10px;box-shadow:none}</style>');
+const _drB=draw;
+draw=function(){_drB();try{badges()}catch(e){}};
+})();
+
 draw();
