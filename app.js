@@ -998,4 +998,28 @@ TABS.a.splice(1,0,['kur','🧩','Kurikulum Training']);
 document.head.insertAdjacentHTML('beforeend','<style>.kbox{border:1px dashed var(--bd);border-radius:14px;padding:10px;margin:10px 0}.krow{display:flex;gap:6px;margin-top:8px}.kbox textarea,.cd textarea{resize:vertical;min-height:44px}</style>');
 
 
+
+/* ===== Sesi login tetap tersimpan (tidak logout saat refresh/usap layar/restart) ===== */
+(function(){
+const SK='capd_sess';
+const sv=o=>{try{o?localStorage.setItem(SK,JSON.stringify(o)):localStorage.removeItem(SK)}catch(e){}};
+const ld0=()=>{try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}};
+const _lgS=login;
+login=function(){_lgS();if(U)simpan()};
+function simpan(){if(!U)return;const o={r:U};if(U=='p'&&P[me])o.u=un(P[me]);else if(U=='c'&&Q[me])o.u=un(Q[me]);else o.s=su;sv(o)}
+const _outS=out;
+out=function(){sv(null);_outS()};
+let tried=false;
+const _drS=draw;
+draw=function(){
+ if(!U&&LOADED&&!tried){tried=true;const o=ld0();
+  if(o){let ok=false;
+   if(o.r=='p'){const i=P.findIndex(p=>un(p)==o.u);if(i>=0&&P[i].st!='non'){me=i;U='p';ok=true}}
+   else if(o.r=='c'){const i=Q.findIndex(q=>un(q)==o.u);if(i>=0){me=i;U='c';ok=true}}
+   else{const s=S.find(x=>x.u==o.s);if(s){su=s.u;U=s.r;ok=true}}
+   if(ok){tab=U=='a'?'kp':'home';sel=null;cp=-1}else sv(null)}}
+ else if(U&&!tried)tried=true;
+ _drS()};
+})();
+
 draw();
