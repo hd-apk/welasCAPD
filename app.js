@@ -1059,4 +1059,44 @@ const _drB=draw;
 draw=function(){_drB();try{badges()}catch(e){}};
 })();
 
+/* ===== Draf isian sesi: jam/volume yang belum disimpan tidak hilang saat auto-refresh atau reload ===== */
+(function(){
+const DK='capd_draft_v1',TTL=12*3600*1000,F=['c','md','sd','vd','mi','si','vi','pm','kl','ny'];
+const rd=()=>{try{return JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){return {}}};
+const wr=o=>{try{localStorage.setItem(DK,JSON.stringify(o))}catch(e){}};
+const pi=()=>U=='p'?me:cp;
+const key=()=>{const i=pi();return(i>=0&&P[i])?(U+'|'+un(P[i])+'|'+ld):''};
+const prune=o=>{const n=Date.now();for(const k in o)if(!o[k]||n-o[k].t>TTL)delete o[k];return o};
+const dom=n=>{const d={};F.forEach(f=>{const e=$('s'+n+'_'+f);if(e)d[f]=e.value});return d};
+function mark(n,on){const d=$('ses'+n);if(!d||!d.children[1])return;const b=d.querySelector('.dftn');
+ if(on&&!b){const x=document.createElement('div');x.className='dftn';x.textContent='✏️ Belum disimpan. Tekan tombol simpan sesi agar tercatat.';d.children[1].insertBefore(x,d.children[1].firstChild)}
+ else if(!on&&b)b.remove()}
+function snap(n){const k=key();if(!k)return;const o=prune(rd()),r=o[k]=o[k]||{t:0,s:{}};r.s[n]=dom(n);r.t=Date.now();wr(o);mark(n,true)}
+function clr(n){const k=key();if(!k)return;const o=rd();if(o[k]&&o[k].s){delete o[k].s[n];if(!Object.keys(o[k].s).length)delete o[k]}wr(o);mark(n,false)}
+function restore(){const k=key();if(!k)return;const o=prune(rd()),r=o[k];wr(o);if(!r||!r.s)return;
+ for(const n in r.s){const vd=$('s'+n+'_vd');if(!vd||vd.disabled)continue;const d=r.s[n];
+  F.forEach(f=>{const e=$('s'+n+'_'+f);if(e&&d[f]!=null)e.value=d[f]});
+  const sd=$('s'+n+'_sd');if(sd)sd.dataset.pv=sd.value;
+  try{durChk(+n)}catch(e){}
+  const det=$('ses'+n);if(det)det.open=true;
+  mark(+n,true)}}
+const H=ev=>{const t=ev.target,m=t&&t.id&&/^s([0-5])_(c|md|sd|vd|mi|si|vi|pm|kl|ny)$/.exec(t.id);if(m)snap(+m[1])};
+document.addEventListener('input',H);document.addEventListener('change',H);
+const _sv=saveS;
+saveS=function(i,n){const b=dom(n);_sv.apply(this,arguments);
+ try{const e=(((DY[i]||{})[ld]||{}).s||[])[n];
+  if(e&&e.sv&&b.vd!==''&&e.md===b.md&&e.sd===b.sd&&e.mi===b.mi&&e.si===b.si&&+e.vd===+b.vd)clr(n)}catch(x){}};
+const _dr=draw;
+draw=function(){_dr();try{restore();nowBtn()}catch(e){}};
+
+/* ===== Tombol "sekarang" di kolom jam (pengisian cepat; ikut memicu isi otomatis jam mulai fill) ===== */
+function nowBtn(){document.querySelectorAll('.sx6 input[type=time]:not([disabled])').forEach(e=>{const l=e.previousElementSibling;
+ if(l&&l.tagName=='LABEL'&&!l.querySelector('.nowb')){const s=document.createElement('span');s.className='nowb';s.dataset.t=e.id;s.textContent=' · sekarang';l.appendChild(s)}})}
+document.addEventListener('click',ev=>{const s=ev.target&&ev.target.closest&&ev.target.closest('.nowb');if(!s)return;
+ const e=$(s.dataset.t);if(!e||e.disabled)return;const d=new Date();
+ e.value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});
+document.head.insertAdjacentHTML('beforeend','<style>.dftn{background:var(--al);color:var(--am);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:600;margin-bottom:8px}.nowb{color:var(--pr);font-weight:700;cursor:pointer;text-decoration:underline}</style>');
+})();
+
 draw();
